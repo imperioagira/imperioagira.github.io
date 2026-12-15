@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Imp?rio Agir? — App da guilda</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#060b18;color:#dbe7ff;font-family:system-ui,sans-serif;text-align:center}
+.c{max-width:420px;padding:28px;border:1px solid #2a4a7a;border-radius:16px;background:#0b1630}h1{font-size:1.3em;letter-spacing:.08em}
+a{color:#7fb8ff}.s{opacity:.75;font-size:.9em}</style></head>
+<body><div class="c"><h1>⭐ Imp?rio Agir? — App da guilda</h1><p id="m">Abrindo o app da guilda...</p><p class="s" id="s"></p></div>
+<script>
+fetch("https://api.github.com/repos/imperioagira/imperioagira.github.io/contents/link.json?t=" + Date.now(), {headers: {Accept: "application/vnd.github.raw+json"}, cache: "no-store"})
+  .then(r => r.json())
+  .then(d => {
+    if (d.ligado && d.url) { location.replace(d.url); return; }
+    document.getElementById("m").textContent = "O app está desligado agora (o PC do administrador está desligado ou reiniciando).";
+    document.getElementById("s").textContent = "Tente de novo em alguns minutos.";
+  })
+  .catch(() => {
+    document.getElementById("m").innerHTML = "Não consegui abrir sozinho. <a href=\"\" onclick=\"location.reload();return false\">Tentar de novo</a>";
+  });
+</script></body></html>
