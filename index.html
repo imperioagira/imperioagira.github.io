@@ -6,8 +6,10 @@
 a{color:#7fb8ff}.s{opacity:.75;font-size:.9em}</style></head>
 <body><div class="c"><h1>⭐ Imp?rio Agir? — App da guilda</h1><p id="m">Abrindo o app da guilda...</p><p class="s" id="s"></p></div>
 <script>
-fetch("https://api.github.com/repos/imperioagira/imperioagira.github.io/contents/link.json?t=" + Date.now(), {headers: {Accept: "application/vnd.github.raw+json"}, cache: "no-store"})
-  .then(r => r.json())
+// 1º: o link.json do próprio site (sem limite de acessos). 2º: a API do GitHub (atualiza na hora, mas tem limite por rede).
+const pegar = (u, h) => fetch(u + "?t=" + Date.now(), {cache: "no-store", headers: h || {}}).then(r => { if (!r.ok) throw 0; return r.json(); });
+pegar("link.json")
+  .catch(() => pegar("https://api.github.com/repos/imperioagira/imperioagira.github.io/contents/link.json", {Accept: "application/vnd.github.raw+json"}))
   .then(d => {
     if (d.ligado && d.url) { location.replace(d.url); return; }
     document.getElementById("m").textContent = "O app está desligado agora (o PC do administrador está desligado ou reiniciando).";
