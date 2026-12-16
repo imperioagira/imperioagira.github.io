@@ -10,17 +10,19 @@ a{color:#7fb8ff}.s{opacity:.75;font-size:.9em}</style></head>
 const pegar = (u, h) => fetch(u + "?t=" + Date.now(), {cache: "no-store", headers: h || {}}).then(r => { if (!r.ok) throw 0; return r.json(); });
 // Confere se o app responde mesmo (o PC pode ter sido desligado sem avisar): tenta carregar o ícone dele.
 const vivo = (u) => new Promise((ok, erro) => {
-  const i = new Image(); const t = setTimeout(erro, 10000);
+  const i = new Image(); const t = setTimeout(erro, 20000);
   i.onload = () => { clearTimeout(t); ok(u); }; i.onerror = () => { clearTimeout(t); erro(); };
   i.src = u + "/icone.svg?t=" + Date.now();
 });
-const testar = (d) => d.ligado && d.url && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(d.url) ? vivo(d.url) : Promise.reject();
+const limpo = (u) => /^https:\/\/[a-z0-9.-]+$/.test(u || "");
+// 1º o site principal; se ele não responder, o PC de reserva.
+const testar = (d) => (limpo(d.site) ? vivo(d.site) : Promise.reject()).catch(() => d.ligado && limpo(d.url) ? vivo(d.url) : Promise.reject());
 function abrir() {
   pegar("link.json").then(testar)
     .catch(() => pegar("https://api.github.com/repos/imperioagira/imperioagira.github.io/contents/link.json", {Accept: "application/vnd.github.raw+json"}).then(testar))
     .then(u => location.replace(u))
     .catch(() => {
-      document.getElementById("m").textContent = "O app está desligado agora (o PC do administrador está desligado ou ligando).";
+      document.getElementById("m").textContent = "O app não respondeu agora. Pode estar acordando.";
       document.getElementById("s").textContent = "Pode deixar esta página aberta: ela tenta de novo sozinha e abre quando o app voltar.";
       setTimeout(abrir, 60000);
     });
